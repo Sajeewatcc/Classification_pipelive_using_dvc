@@ -1,0 +1,28 @@
+from omegaconf import OmegaConf
+import pandas as pd
+from sklearn.feature_extraction.text import CountVectorizer,TfidfVectorizer
+import joblib
+
+def make_features(config):
+    print("Making features")
+    train_df=pd.read_csv(config.data.train_csv_save_path)
+    test_df=pd.read_csv(config.data.test_csv_save_path)
+
+    vectorizer_name = config.features.vectorizer
+    vectorizer={"count-vectorizer":CountVectorizer,
+                "Tfidf_Vectorizer":TfidfVectorizer}[vectorizer_name](stop_words="english")
+
+
+    train_input=vectorizer.fit_transform(train_df["review"])
+    test_input=vectorizer.transform(test_df["review"])
+
+
+    joblib.dump(train_input,config.features.train_features_save_path)
+    joblib.dump(test_input,config.features.test_features_save_path)
+
+
+
+if __name__ == "__main__":
+    config = OmegaConf.load("./params.yaml")
+    make_features(config)
+

@@ -1,0 +1,45 @@
+stages:
+  parepare_data:
+    cmd: python ./prepare_data.py
+    deps:
+      - ./prepare_data.py
+      - ./IMDB_Dataset.csv
+    params:
+      - data
+    outs:
+      - ./Train and test data after preparing/train.csv
+      - ./Train and test data after preparing/test.csv
+  make_features:
+    cmd: python ./make_features.py
+    deps:
+      - ./make_features.py
+      - ./Train and test data after preparing/train.csv
+      - ./Train and test data after preparing/test.csv
+    params:
+      - features
+    outs:
+      - ./Feature vectors dumps/train.joblib
+      - ./Feature vectors dumps/test.joblib
+  train:
+    cmd: python ./train.py
+    deps:
+      - ./train.py
+      - ./Train and test data after preparing/train.csv
+      - ./Feature vectors dumps/train.joblib
+    params:
+      - train
+    outs:
+      - ./model/model.joblib
+  evaluate:
+    cmd: python evaluate.py
+    deps:
+      - ./evaluate.py
+      - ./Train and test data after preparing/test.csv
+      - ./Feature vectors dumps/test.joblib
+      - ./model/model.joblib
+    params:
+      - evaluation
+    outs:
+      - ./Results/results.yaml 
+    
+
